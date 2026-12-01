@@ -1,0 +1,29 @@
+
+Consider scenario 4, it looks like this
+
+node 0 sender “funny from 0” 100 &
+node 1 100 &
+node 2 sender “funny from 2” 100 &
+node 3 receiver 0 100 &
+node 4 receiver 2 100 &
+
+You obviously don't have time to type all of that at the Unix prompt, especially if you are a slow typist
+
+So, create a new text file, for example, call it scenario4.sh
+
+Put the above lines in the scenario4.sh file
+
+Then at the Unix prompt, type
+
+sh scenario4.sh
+
+That will cause a "shell" program to read the commands from scenario4.sh and execute them, so this will cause the 5 nodes above to be run in the background
+
+You can check that they are still running with the command ps -aef | grep youruserid
+
+You can have a different scenario file for each of the scenarios
+
+At the end of each scenario, and before you run the next one, don't forget to delete all channel files and all "R_received_from_S" files, since you have to start each scenario "afresh".
+
+Also, keep in mind the topology file is different from one scenario to the next.
+

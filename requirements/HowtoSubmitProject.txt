@@ -1,0 +1,12 @@
+
+
+We want your source code. So please submit your source code, along with a README.txt file.
+
+The README.txt file should contain your name, the names of the source files, and very detailed instructions on how to compile your code: what machine you used to compile your code, and what exact commands were used.
+
+We need detailed compilation instructions because we will compile the code ourselves and then run it.
+
+If possible, don't compress your source files into a single source file. We have had problems uncompressing files in the past. If you must compress them together, please use zip.   
+
+tar often does not work, by the way. But as I said, preferably don't compress them together. 
+
