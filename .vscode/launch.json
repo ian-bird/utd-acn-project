@@ -1,0 +1,25 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "Debug controller (CodeLLDB)",
+            "type": "lldb",
+            "request": "launch",
+            "program": "${workspaceFolder}/target/controller",
+            "args": [],
+            "cwd": "${workspaceFolder}",
+            "preLaunchTask": "Build controller",
+            "stopOnEntry": false
+        },
+        {
+            "name": "Debug node (CodeLLDB)",
+            "type": "lldb",
+            "request": "launch",
+            "program": "${workspaceFolder}/target/node",
+            "args": [],
+            "cwd": "${workspaceFolder}",
+            "preLaunchTask": "Build node",
+            "stopOnEntry": false
+        }
+    ]
+}
