@@ -159,7 +159,7 @@ int main(int argc, char *argv[])
     Graph g = NEW_GRAPH;
     // set up the graph
     {
-        FILE *topology = fopen("resources/topology.txt", "r");
+        FILE *topology = fopen("topology", "r");
         int numLines = countLines(topology);
 
         repeat(numLines)

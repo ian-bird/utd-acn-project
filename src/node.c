@@ -53,7 +53,7 @@ void withContext(int argc, char *argv[])
     }
 
     // this prevents cycling messages
-    g_dist[g_node_id] = 0;
+    g_dist[g_node_id][g_node_id] = 0;
 }
 
 int main(int argc, char *argv[])
@@ -74,5 +74,16 @@ int main(int argc, char *argv[])
             emitDvector(thisDVector());
         }
         loopCounter++;
+    }
+
+    if(g_node_id != 0)
+        return 0;
+    
+    for(int i = 0; i < 10; i++) {
+        printf("%d distances: [", i);
+        for(int j = 0; j < 10; j++) {
+            printf("%d ", g_dist[i][j]);
+        }
+        printf("]\n");
     }
 }

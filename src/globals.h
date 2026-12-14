@@ -19,6 +19,6 @@ typedef struct {
 
 extern HelloEntry *g_hello_table;
 
-extern int g_dist[10];
+extern int g_dist[10][10];
 
 #endif

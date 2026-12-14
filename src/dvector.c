@@ -14,7 +14,7 @@ DVector thisDVector()
     for (int i = 0; i < g_hello_table_length; i++)
         result.n[i] = g_hello_table[i].id;
 
-    memcpy(result.d, g_dist, sizeof(int[10]));
+    memcpy(result.d, g_dist[g_node_id], sizeof(int[10]));
 
     return result;
 }
@@ -46,7 +46,9 @@ void emitInDistance()
         f = fopen(fname, "a");
     }
 
-    fprintf(f, "indistance %d %d %d %d %d %d %d %d %d %d %d\n", g_node_id, g_dist[0], g_dist[1], g_dist[2], g_dist[3], g_dist[4], g_dist[5], g_dist[6], g_dist[7], g_dist[8], g_dist[9]);
+    int arr[10];
+    memcpy(arr,g_dist[g_node_id],sizeof(int[10]));
+    fprintf(f, "indistance %d %d %d %d %d %d %d %d %d %d %d\n", g_node_id, arr[0], arr[1], arr[2], arr[3], arr[4], arr[5], arr[6], arr[7], arr[8], arr[9]);
     fclose(f);
 }
 
@@ -54,8 +56,11 @@ void emitInDistance()
 
 void updateGDist(int source, int sourceDistances[10])
 {
+    if(source != g_node_id)
+        memcpy(g_dist[source], sourceDistances, sizeof(int[10]));
+    
     // its only useful if we know the distance to this node
-    if (g_dist[source] == -1)
+    if (g_dist[g_node_id][source] == -1)
         return;
 
     // now we see if there's a better route this way than via other vertices
@@ -69,13 +74,13 @@ void updateGDist(int source, int sourceDistances[10])
         //
         // otherwise, keep the min of our current best versus their distance.
         if (sourceDistances[i] == -1)
-            newDists[i] = g_dist[i];
-        else if (g_dist[i] == -1)
-            newDists[i] = g_dist[source] + sourceDistances[i];
+            newDists[i] = g_dist[g_node_id][i];
+        else if (g_dist[g_node_id][i] == -1)
+            newDists[i] = g_dist[g_node_id][source] + sourceDistances[i];
         else
-            newDists[i] = MIN(g_dist[source] + sourceDistances[i], g_dist[i]);
+            newDists[i] = MIN(g_dist[g_node_id][source] + sourceDistances[i], g_dist[g_node_id][i]);
     }
-    memcpy(g_dist, newDists, sizeof(int[10]));
+    memcpy(g_dist[g_node_id], newDists, sizeof(int[10]));
 }
 
 void updateInDistance()
@@ -216,7 +221,7 @@ void propagateDvector()
         {
             if (d.n[i] == g_node_id)
             {
-                g_dist[d.originator] = 1;
+                g_dist[g_node_id][d.originator] = 1;
             }
         }
 
