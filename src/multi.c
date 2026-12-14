@@ -88,7 +88,11 @@ void propagateMessages()
     fclose(f);
 }
 
+int cleanupFlag = 0;
+
 void internalJoin(int receiver, int parent, int sender) {
+    cleanupFlag = 0;
+
     FILE *f;
     {
         char fname[255];
@@ -103,6 +107,11 @@ void internalJoin(int receiver, int parent, int sender) {
             nextHop = i;
             break;
         }
+    }
+
+    if(nextHop == -1) {
+        cleanupFlag = 1;
+        return;
     }
 
     fprintf(f, "join %d %d %d %d\n", receiver, sender, parent, nextHop);
@@ -160,6 +169,9 @@ void propagateJoin(int time)
 
                     g_tree_ages[source] = time;
                     g_trees[source] = 1;
+
+                    if(cleanupFlag)
+                        goto cleanup;
                 }
 
                 continue;
@@ -167,6 +179,8 @@ void propagateJoin(int time)
 
             if(g_node_id == nextHop) {
                 internalJoin(receiver, parent, source);
+                if(cleanupFlag)
+                    goto cleanup;
                 continue;
             }
         }
@@ -182,5 +196,6 @@ void propagateJoin(int time)
 
     // close the file
     offset = ftell(f);
+cleanup:
     fclose(f);
 }

@@ -81,10 +81,11 @@ int main(int argc, char *argv[])
             
             if(g_receiver_p)
                 emitJoin(g_node_id, g_receiving_from);
-                
+            
             periodicGDistUpdate();
         }
-
+            
+            
         if(loopCounter % 10 == 0) {
             if(g_sender_p)
                 emitMessage(g_node_id, g_sender_message);
