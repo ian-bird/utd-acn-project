@@ -182,7 +182,7 @@ int main(int argc, char *argv[])
 
     // main work loop for the controller.
     // read output files, if there's new messages, send them to the correct places.
-    long inputPositions[10] = (long[10]){0};
+    long inputPositions[10] = {0};
     timed_loop(duration)
     {
         FILE *outputFiles[10];
