@@ -17,8 +17,11 @@ void updateInDistance();
 
 void emitDvector(DVector d);
 
-void updateRouting(int time);
+void updateGDist(int time);
 
-void propagateDvector();
+void propagateDvector(int time);
+
+void periodicGDistUpdate();
+
 
 #endif

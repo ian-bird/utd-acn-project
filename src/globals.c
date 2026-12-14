@@ -11,6 +11,8 @@ int g_hello_table_length = 0;
 
 HelloEntry *g_hello_table = NULL;
 
+int g_dist_ages[10];
+
 int g_dist[10][10] = {{-1, -1, -1, -1, -1, -1, -1, -1, -1, -1},
                       {-1, -1, -1, -1, -1, -1, -1, -1, -1, -1},
                       {-1, -1, -1, -1, -1, -1, -1, -1, -1, -1},

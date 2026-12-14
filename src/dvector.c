@@ -47,40 +47,57 @@ void emitInDistance()
     }
 
     int arr[10];
-    memcpy(arr,g_dist[g_node_id],sizeof(int[10]));
+    memcpy(arr, g_dist[g_node_id], sizeof(int[10]));
     fprintf(f, "indistance %d %d %d %d %d %d %d %d %d %d %d\n", g_node_id, arr[0], arr[1], arr[2], arr[3], arr[4], arr[5], arr[6], arr[7], arr[8], arr[9]);
     fclose(f);
 }
 
 #define MIN(a, b) (a) < (b) ? (a) : (b);
 
-void updateGDist(int source, int sourceDistances[10])
+void periodicGDistUpdate()
 {
-    if(source != g_node_id)
-        memcpy(g_dist[source], sourceDistances, sizeof(int[10]));
-    
-    // its only useful if we know the distance to this node
-    if (g_dist[g_node_id][source] == -1)
-        return;
-
-    // now we see if there's a better route this way than via other vertices
-    int newDists[10];
-    for (int i = 0; i < 10; i++)
-    {
-        // the rule is:
-        // if the other node has a distance of inf to the node, keep ours.
-        // if our distance to a node is inf and there's isnt,
-        // then set ours to dist them + their dist.
-        //
-        // otherwise, keep the min of our current best versus their distance.
-        if (sourceDistances[i] == -1)
-            newDists[i] = g_dist[g_node_id][i];
-        else if (g_dist[g_node_id][i] == -1)
-            newDists[i] = g_dist[g_node_id][source] + sourceDistances[i];
-        else
-            newDists[i] = MIN(g_dist[g_node_id][source] + sourceDistances[i], g_dist[g_node_id][i]);
+    for(int i = 0; i < 10; i++) {
+        if(i != g_node_id)
+            g_dist[g_node_id][i] = -1;
     }
-    memcpy(g_dist[g_node_id], newDists, sizeof(int[10]));
+}
+
+void updateGDist(int time)
+{
+    for (int source = 0; source < 10; source++)
+    {
+        if (source == g_node_id)
+            continue;
+        // its only useful if we know the distance to this node
+        if (g_dist[g_node_id][source] == -1)
+            continue;
+
+        // if this node has expired
+        if (g_dist_ages[source] + 30 < time) {
+            for(int i = 0; i < 10; i++)
+                g_dist[source][i] = -1;
+            g_dist[g_node_id][source] = -1;
+        }
+
+        // now we see if there's a better route this way than via other vertices
+        int newDists[10];
+        for (int i = 0; i < 10; i++)
+        {
+            // the rule is:
+            // if the other node has a distance of inf to the node, keep ours.
+            // if our distance to a node is inf and there's isnt,
+            // then set ours to dist them + their dist.
+            //
+            // otherwise, keep the min of our current best versus their distance.
+            if (g_dist[source][i] == -1)
+                newDists[i] = g_dist[g_node_id][i];
+            else if (g_dist[g_node_id][i] == -1)
+                newDists[i] = g_dist[g_node_id][source] + g_dist[source][i];
+            else
+                newDists[i] = MIN(g_dist[g_node_id][source] + g_dist[source][i], g_dist[g_node_id][i]);
+        }
+        memcpy(g_dist[g_node_id], newDists, sizeof(int[10]));
+    }
 }
 
 void updateInDistance()
@@ -126,7 +143,8 @@ void updateInDistance()
         if (numRead != 11)
             continue;
 
-        updateGDist(id, ds);
+        if (id != g_node_id)
+            memcpy(g_dist[id], ds, sizeof(int[10]));
     }
 
     // close the file
@@ -174,7 +192,7 @@ int parseDvector(char *line, DVector *result)
     exit(1);
 }
 
-void propagateDvector()
+void propagateDvector(int time)
 {
     static long offset = 0;
 
@@ -216,7 +234,7 @@ void propagateDvector()
             continue;
         }
 
-        // if we're in the neighbors list, our distance to that node is 1.
+        // if we're in the neighbors list then we're 1 away.
         for (int i = 0; i < d.numNeighbors; i++)
         {
             if (d.n[i] == g_node_id)
@@ -225,36 +243,39 @@ void propagateDvector()
             }
         }
 
-        updateGDist(d.originator, d.d);
+        if (d.originator != g_node_id) {
+            g_dist_ages[d.originator] = time;
+            memcpy(g_dist[d.originator], d.d, sizeof(int[10]));
+        }
 
         // we can only forward if the sender is on the shortest path from the originator.
         // so we check all our in-neighbors to see if the origin has a shorter path to any.
         // ties are broken by id.
         int distFromOriginToSender = d.d[d.sender];
-        if(distFromOriginToSender == -1)
+        if (distFromOriginToSender == -1)
             continue;
 
-        if(d.originator == g_node_id)
+        if (d.originator == g_node_id)
             continue;
 
         int shortest = 1;
-        for(int i = 0; i < g_hello_table_length; i++) {
-            if(d.d[g_hello_table[i].id] == -1)
-                continue;
-            
-            if(distFromOriginToSender < d.d[g_hello_table[i].id])
+        for (int i = 0; i < g_hello_table_length; i++)
+        {
+            if (d.d[g_hello_table[i].id] == -1)
                 continue;
 
-            if(distFromOriginToSender == d.d[g_hello_table[i].id] && g_hello_table[i].id >= d.sender)
+            if (distFromOriginToSender < d.d[g_hello_table[i].id])
                 continue;
-            
+
+            if (distFromOriginToSender == d.d[g_hello_table[i].id] && g_hello_table[i].id >= d.sender)
+                continue;
+
             shortest = 0;
-            break;            
+            break;
         }
 
         if (shortest)
             emitDvector(d);
-
     }
 
     // close the file

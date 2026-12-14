@@ -66,24 +66,15 @@ int main(int argc, char *argv[])
     {
         updateHelloTable(loopCounter);
         updateInDistance();
-        propagateDvector();
+        propagateDvector(loopCounter);
+        updateGDist(loopCounter);
 
         if(loopCounter % 5 == 0) {
             emitHello();
             emitInDistance();
             emitDvector(thisDVector());
+            periodicGDistUpdate();
         }
         loopCounter++;
-    }
-
-    if(g_node_id != 0)
-        return 0;
-    
-    for(int i = 0; i < 10; i++) {
-        printf("%d distances: [", i);
-        for(int j = 0; j < 10; j++) {
-            printf("%d ", g_dist[i][j]);
-        }
-        printf("]\n");
     }
 }

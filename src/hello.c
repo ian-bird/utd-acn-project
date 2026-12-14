@@ -48,14 +48,14 @@ void updateHelloTable(int time)
             {
                 if (g_hello_table[i].id == neighbor)
                 {
-                    g_hello_table[i].age = 0;
+                    g_hello_table[i].age = time;
                     goto next_read;
                 }
             }
 
             g_hello_table = realloc(g_hello_table, sizeof(HelloEntry) * ++g_hello_table_length);
             g_hello_table[g_hello_table_length - 1] = (HelloEntry){
-                .age = 0,
+                .age = time,
                 .id = neighbor};
         }
         else if (result == EOF)
@@ -74,8 +74,14 @@ void updateHelloTable(int time)
         if (g_hello_table[i].age + 30 >= time)
         {
             newTable[l++] = (HelloEntry){
-                .age = time,
+                .age = g_hello_table[i].age,
                 .id = g_hello_table[i].id};
+        } else {
+            printf("node %d zeroing out %d\n", g_node_id, g_hello_table[i].id);
+            for(int j = 0; j < 10; j++) {
+                g_dist[g_hello_table[i].id][j] = -1;
+                g_dist[j][g_hello_table[i].id] = -1;
+            }
         }
     }
 
