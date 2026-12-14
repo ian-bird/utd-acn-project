@@ -1,5 +1,9 @@
 .PHONY: all clean
 
+build/multi.o: src/multi.c
+	mkdir -p build
+	gcc -g -O0 -Wall -Wextra -c -o build/multi.o src/multi.c
+
 build/dvector.o: src/dvector.c
 	mkdir -p build
 	gcc -g -O0 -Wall -Wextra -c -o build/dvector.o src/dvector.c
@@ -23,8 +27,8 @@ build/node.o: src/node.c
 	mkdir -p build
 	gcc -g -O0 -Wall -Wextra -c -o build/node.o src/node.c
 
-node: build/node.o build/hello.o build/globals.o build/dvector.o
-	gcc -g -o node build/node.o build/hello.o build/globals.o build/dvector.o
+node: build/node.o build/hello.o build/globals.o build/dvector.o build/multi.o
+	gcc -g -o node build/node.o build/hello.o build/globals.o build/dvector.o build/multi.o
 
 all: controller node
 

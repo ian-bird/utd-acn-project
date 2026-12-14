@@ -23,4 +23,8 @@ extern int g_dist[10][10];
 
 extern int g_dist_ages[10];
 
+extern int g_trees[10];
+
+extern int g_tree_ages[10];
+
 #endif

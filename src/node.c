@@ -1,6 +1,7 @@
 #include "hello.h"
 #include "dvector.h"
 #include "globals.h"
+#include "multi.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -36,13 +37,13 @@ void withContext(int argc, char *argv[])
     case 5:
         if (strcmp(argv[2], "sender") == 0)
         {
-            strcpy(g_sender_message, argv[4]);
+            strcpy(g_sender_message, argv[3]);
             sscanf(argv[1], "%d", &g_node_id);
             sscanf(argv[4], "%d", &g_duration);
             g_sender_p = 1;
         }
 
-        if (sscanf(args, "%d receiver %d %d", &g_node_id, &g_sender_p, &g_receiver_p) == 3)
+        if (sscanf(args, "%d receiver %d %d", &g_node_id, &g_receiving_from, &g_duration) == 3)
             g_receiver_p = 1;
 
         if (g_sender_p || g_receiver_p)
@@ -69,12 +70,26 @@ int main(int argc, char *argv[])
         propagateDvector(loopCounter);
         updateGDist(loopCounter);
 
+        updateMembership(loopCounter);
+        propagateJoin();
+        propagateMessages();
+
         if(loopCounter % 5 == 0) {
             emitHello();
             emitInDistance();
             emitDvector(thisDVector());
+            
+            if(g_receiver_p)
+                emitJoin(g_node_id, g_receiving_from);
+                
             periodicGDistUpdate();
         }
+
+        if(loopCounter % 10 == 0) {
+            if(g_sender_p)
+                emitMessage(g_node_id, g_sender_message);
+        }
+
         loopCounter++;
     }
 }
