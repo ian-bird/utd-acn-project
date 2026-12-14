@@ -6,6 +6,9 @@ node_modules/
 .cpcache/
 /build
 
+.lsp
+.vscode
+
 pom.xml
 pom.xml.asc
 *.iml

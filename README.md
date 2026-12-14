@@ -1,5 +1,23 @@
-move to clojure/lib (the file with the jars)
+Ian Bird
+irb170030
 
-and run the code with:
+build the project with:
+```
+make clean
+make all
+```
+The make file should work without any issues.
 
-`java -cp "clojure-1.12.0.jar:spec.alpha-0.5.238.jar:core.specs.alpha-0.4.74.jar" clojure.main ../../main.clj`
+you can then run the code as specified from the project root.
+
+source files:
+* controller.c
+* dvector.c
+* dvector.h
+* globals.c
+* globals.h
+* hello.c
+* hello.h
+* multi.c
+* multi.h
+* node.c

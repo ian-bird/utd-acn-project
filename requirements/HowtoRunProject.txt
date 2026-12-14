@@ -1,9 +1,9 @@
 
 Consider scenario 4, it looks like this
 
-node 0 sender “funny from 0” 100 &
+node 0 sender "funny from 0" 100 &
 node 1 100 &
-node 2 sender “funny from 2” 100 &
+node 2 sender "funny from 2" 100 &
 node 3 receiver 0 100 &
 node 4 receiver 2 100 &
 
