@@ -1,4 +1,5 @@
 #include "hello.h"
+#include "dvector.h"
 #include "globals.h"
 #include <stdio.h>
 #include <stdlib.h>
@@ -50,6 +51,9 @@ void withContext(int argc, char *argv[])
         printf("unexpected input:%s\n\nexiting...", args);
         exit(1);
     }
+
+    // this prevents cycling messages
+    g_dist[g_node_id] = 0;
 }
 
 int main(int argc, char *argv[])
@@ -61,9 +65,13 @@ int main(int argc, char *argv[])
     timed_loop(g_duration)
     {
         updateHelloTable(loopCounter);
+        updateInDistance();
+        propagateDvector();
 
         if(loopCounter % 5 == 0) {
             emitHello();
+            emitInDistance();
+            emitDvector(thisDVector());
         }
         loopCounter++;
     }

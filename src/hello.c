@@ -71,7 +71,7 @@ void updateHelloTable(int time)
     int l = 0;
     for (int i = 0; i < g_hello_table_length; i++)
     {
-        if (g_hello_table[i].age <= time - 30)
+        if (g_hello_table[i].age + 30 >= time)
         {
             newTable[l++] = (HelloEntry){
                 .age = time,

@@ -1,14 +1,15 @@
 .PHONY: all clean
 
-
+build/dvector.o: src/dvector.c
+	mkdir -p build
+	gcc -g -O0 -Wall -Wextra -c -o build/dvector.o src/dvector.c
 
 build/controller.o: src/controller.c
 	mkdir -p build
 	gcc -g -O0 -Wall -Wextra -c -o build/controller.o src/controller.c
 
 controller: build/controller.o
-	mkdir -p target
-	gcc -g -o target/controller build/controller.o
+	gcc -g -o controller build/controller.o
 
 build/globals.o: src/globals.c
 	mkdir -p build
@@ -22,12 +23,12 @@ build/node.o: src/node.c
 	mkdir -p build
 	gcc -g -O0 -Wall -Wextra -c -o build/node.o src/node.c
 
-node: build/node.o build/hello.o build/globals.o
-	mkdir -p target
-	gcc -g -o target/node build/node.o build/hello.o build/globals.o
+node: build/node.o build/hello.o build/globals.o build/dvector.o
+	gcc -g -o node build/node.o build/hello.o build/globals.o build/dvector.o
 
 all: controller node
 
 clean:
 	rm -f build/*
-	rm -f target/*
+	rm controller
+	rm node

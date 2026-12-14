@@ -187,19 +187,19 @@ int main(int argc, char *argv[])
     {
         FILE *outputFiles[10];
 
-        // open the output files
+        // for each input file
         GraphElement n;
         each_vertex(n, g)
         {
-            char fname[255];
-            sprintf(fname, "channels/input_%d", n.vertex);
-            outputFiles[n.vertex] = fopen(fname, "a");
-        }
-
-        // for each input file
-        each_vertex(n, g)
-        {
             int node = n.vertex;
+
+            // open the files to write to
+            each_edge(e, n)
+            {
+                char fname[255];
+                sprintf(fname, "channels/input_%d", e);
+                outputFiles[e] = fopen(fname, "a");
+            }
 
             // open the file and go to where we last stopped
             FILE *inputFile;
@@ -222,10 +222,9 @@ int main(int argc, char *argv[])
             // update the input position and clsoe the file
             inputPositions[node] = ftell(inputFile);
             fclose(inputFile);
-        }
 
-        // close the output files
-        each_vertex(n, g)
-            fclose(outputFiles[n.vertex]);
+            each_edge(e,n)
+                fclose(outputFiles[e]);
+        }
     }
 }
